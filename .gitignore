@@ -1,0 +1,16 @@
+# Build artifacts & Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+*.pdb
+*.exe
+*.dll
+
+# Local secrets / evidence
+secrets/
+*.pfx
+*.kirbi
+*.ccache
