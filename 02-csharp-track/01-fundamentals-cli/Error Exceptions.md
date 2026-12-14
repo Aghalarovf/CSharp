@@ -1,8 +1,10 @@
-# C# Exception Handling Cheat Sheet (OSEP)
+# C# İstisna İdarəetməsi Qısa Məlumat Kitabçası (OSEP)
 
-Specific exceptions go first, the generic `Exception` goes last. Order matters because some exceptions inherit from others (the compiler raises `CS0160` if a base type is caught before its derived type).
+Spesifik istisnalar əvvəl, ümumi `Exception` ən sonda yazılır. Sıra vacibdir, çünki bəzi istisnalar digərlərindən miras alır. Baza tip alt tipdən əvvəl tutularsa, kompilyator `CS0160` xətası verir.
 
-## Required `using` Directives
+> Qeyd: kodun içindəki `Console.WriteLine` mesajları İngilis dilində saxlanılıb (alət çıxışı üçün standart). İzahlar Azərbaycan dilindədir.
+
+## Lazım olan `using` direktivləri
 
 ```csharp
 using System;
@@ -14,18 +16,19 @@ using System.Net.Sockets;              // SocketException, TcpClient
 using System.Runtime.InteropServices;  // Marshal, DllImport
 ```
 
-## Inheritance Rules (Catch Order)
+## Miras qaydaları (catch sırası)
 
-| Catch first | Catch after | Reason |
+| Əvvəl yazılmalı | Sonra yazılmalı | Səbəb |
 |---|---|---|
-| `FileNotFoundException`, `DirectoryNotFoundException` | `IOException` | Both derive from `IOException` |
-| `ArgumentNullException` | `ArgumentException` | Derived type |
-| `SocketException` | `Win32Exception` | `SocketException` derives from `Win32Exception` |
-| `WebException` | `InvalidOperationException` | In .NET Framework, `WebException` derives from it |
+| `FileNotFoundException`, `DirectoryNotFoundException` | `IOException` | Hər ikisi `IOException`-dan miras alır |
+| `ArgumentNullException` | `ArgumentException` | Alt tipdir |
+| `SocketException` | `Win32Exception` | `SocketException` `Win32Exception`-dan miras alır |
+| `WebException` | `InvalidOperationException` | .NET Framework-də `WebException` ondan miras alır |
 
-## File System
+## Fayl sistemi
 
 ### FileNotFoundException
+**Nə vaxt çıxır:** Göstərilən fayl yoxdur.
 ```csharp
 catch (FileNotFoundException ex)
 {
@@ -34,6 +37,7 @@ catch (FileNotFoundException ex)
 ```
 
 ### DirectoryNotFoundException
+**Nə vaxt çıxır:** Fayl yolundakı qovluq yoxdur (`FileNotFoundException` ilə eyni deyil).
 ```csharp
 catch (DirectoryNotFoundException ex)
 {
@@ -42,6 +46,7 @@ catch (DirectoryNotFoundException ex)
 ```
 
 ### UnauthorizedAccessException
+**Nə vaxt çıxır:** Fayl və ya qovluğa giriş icazəsi yoxdur. İmtahan mühitində çox rast gəlinir.
 ```csharp
 catch (UnauthorizedAccessException ex)
 {
@@ -50,7 +55,8 @@ catch (UnauthorizedAccessException ex)
 ```
 
 ### IOException
-Must come AFTER `FileNotFoundException` and `DirectoryNotFoundException`.
+**Nə vaxt çıxır:** Fayl başqa proses tərəfindən istifadə olunur (locked), disk xətası və s.
+`FileNotFoundException` və `DirectoryNotFoundException`-dan **SONRA** yazılmalıdır.
 ```csharp
 catch (IOException ex)
 {
@@ -58,10 +64,11 @@ catch (IOException ex)
 }
 ```
 
-## Network
+## Şəbəkə
 
 ### SocketException
-Must come BEFORE `Win32Exception`.
+**Nə vaxt çıxır:** Port bağlıdır, host əlçatmazdır, bağlantı rədd edildi.
+`Win32Exception`-dan **ƏVVƏL** yazılmalıdır.
 ```csharp
 catch (SocketException ex)
 {
@@ -70,7 +77,8 @@ catch (SocketException ex)
 ```
 
 ### WebException
-Must come BEFORE `InvalidOperationException`.
+**Nə vaxt çıxır:** `WebClient` və `HttpWebRequest` ilə HTTP sorğusu uğursuz olanda.
+`InvalidOperationException`-dan **ƏVVƏL** yazılmalıdır.
 ```csharp
 catch (WebException ex)
 {
@@ -79,6 +87,7 @@ catch (WebException ex)
 ```
 
 ### HttpRequestException
+**Nə vaxt çıxır:** `HttpClient` ilə sorğu uğursuz olanda (DNS xətası, bağlantı kəsildi və s.).
 ```csharp
 catch (HttpRequestException ex)
 {
@@ -87,6 +96,7 @@ catch (HttpRequestException ex)
 ```
 
 ### TimeoutException
+**Nə vaxt çıxır:** Əməliyyat verilən vaxtda bitmədi.
 ```csharp
 catch (TimeoutException ex)
 {
@@ -97,6 +107,7 @@ catch (TimeoutException ex)
 ## Windows API / Interop
 
 ### Win32Exception
+**Nə vaxt çıxır:** `Process.Start` kimi əməliyyatlarda və ya özünüz atdığınız Win32 xətalarında. `NativeErrorCode` Windows xəta kodunu verir.
 ```csharp
 catch (Win32Exception ex)
 {
@@ -105,6 +116,7 @@ catch (Win32Exception ex)
 ```
 
 ### DllNotFoundException
+**Nə vaxt çıxır:** P/Invoke ilə çağırılan DLL tapılmadı.
 ```csharp
 catch (DllNotFoundException ex)
 {
@@ -113,6 +125,7 @@ catch (DllNotFoundException ex)
 ```
 
 ### EntryPointNotFoundException
+**Nə vaxt çıxır:** DLL tapıldı, amma içində göstərdiyiniz funksiya adı yoxdur.
 ```csharp
 catch (EntryPointNotFoundException ex)
 {
@@ -121,6 +134,7 @@ catch (EntryPointNotFoundException ex)
 ```
 
 ### BadImageFormatException
+**Nə vaxt çıxır:** x86 və x64 uyğunsuzluğu, yaxud yanlış və ya zədəli assembly yükləmək.
 ```csharp
 catch (BadImageFormatException ex)
 {
@@ -128,9 +142,10 @@ catch (BadImageFormatException ex)
 }
 ```
 
-## Data and Arguments
+## Data və arqumentlər
 
 ### FormatException
+**Nə vaxt çıxır:** Məsələn, `int.Parse("abc")` kimi yanlış formatlı mətni çevirəndə.
 ```csharp
 catch (FormatException ex)
 {
@@ -139,6 +154,7 @@ catch (FormatException ex)
 ```
 
 ### OverflowException
+**Nə vaxt çıxır:** Ədəd tipin həddini aşanda (`checked` kontekstdə və ya `Parse` zamanı).
 ```csharp
 catch (OverflowException ex)
 {
@@ -147,7 +163,8 @@ catch (OverflowException ex)
 ```
 
 ### ArgumentNullException
-Must come BEFORE `ArgumentException`.
+**Nə vaxt çıxır:** Metoda `null` verilməməli olan yerdə `null` verildi.
+`ArgumentException`-dan **ƏVVƏL** yazılmalıdır.
 ```csharp
 catch (ArgumentNullException ex)
 {
@@ -156,6 +173,7 @@ catch (ArgumentNullException ex)
 ```
 
 ### ArgumentException
+**Nə vaxt çıxır:** Arqumentin dəyəri yanlışdır.
 ```csharp
 catch (ArgumentException ex)
 {
@@ -164,6 +182,7 @@ catch (ArgumentException ex)
 ```
 
 ### IndexOutOfRangeException
+**Nə vaxt çıxır:** Massivdə olmayan indeksə müraciət (`args[1]`, `byte[]` və s.).
 ```csharp
 catch (IndexOutOfRangeException ex)
 {
@@ -172,6 +191,7 @@ catch (IndexOutOfRangeException ex)
 ```
 
 ### NullReferenceException
+**Nə vaxt çıxır:** `null` olan obyektin üzvünə müraciət (`s.Length`, `s` null ikən).
 ```csharp
 catch (NullReferenceException ex)
 {
@@ -180,6 +200,7 @@ catch (NullReferenceException ex)
 ```
 
 ### InvalidOperationException
+**Nə vaxt çıxır:** Obyektin cari vəziyyəti həmin əməliyyata uyğun deyil.
 ```csharp
 catch (InvalidOperationException ex)
 {
@@ -187,9 +208,9 @@ catch (InvalidOperationException ex)
 }
 ```
 
-## General Errors
+## Ümumi xətalar
 
-Always last. Printing the type name makes unknown errors easy to identify.
+Həmişə **ən sonda** yazılır. Tip adını çap etmək tanımadığınız xətanı müəyyən etməyə kömək edir.
 ```csharp
 catch (Exception ex) // at the very end, generic catch
 {
@@ -197,7 +218,7 @@ catch (Exception ex) // at the very end, generic catch
 }
 ```
 
-## Full Chain (Copy-Paste Ready)
+## Tam zəncir (kopyala-yapışdır)
 
 ```csharp
 try
@@ -226,9 +247,9 @@ catch (InvalidOperationException ex)  { Console.WriteLine("[-] Invalid operation
 catch (Exception ex)                  { Console.WriteLine("[-] " + ex.GetType().Name + ": " + ex.Message); }
 ```
 
-## Exception Filter (`when`)
+## İstisna filtri (`when`)
 
-Distinguish cases of the same exception type, for example a locked file:
+Eyni tipli istisnanı şərtə görə ayırmaq üçün, məsələn, fayl başqa proses tərəfindən istifadə olunanda:
 ```csharp
 catch (IOException ex) when (ex.HResult == unchecked((int)0x80070020))
 {
@@ -236,9 +257,9 @@ catch (IOException ex) when (ex.HResult == unchecked((int)0x80070020))
 }
 ```
 
-## Win32 API Errors (Return Codes, Not Exceptions)
+## Win32 API xətaları (istisna yox, qaytarma kodu)
 
-P/Invoke functions such as `OpenProcess` or `VirtualAlloc` do not throw. They return `0` / `IntPtr.Zero`, so `try/catch` will not see the failure. Use `Marshal.GetLastWin32Error()` and declare the import with `SetLastError = true`.
+`OpenProcess` və `VirtualAlloc` kimi P/Invoke funksiyaları istisna atmır. Uğursuz olanda `0` və ya `IntPtr.Zero` qaytarır, ona görə `try/catch` xətanı görmür. Bunun əvəzinə `Marshal.GetLastWin32Error()` istifadə olunur. P/Invoke bəyanatında `SetLastError = true` olmalıdır.
 
 ```csharp
 [DllImport("kernel32.dll", SetLastError = true)]
@@ -249,7 +270,7 @@ if (h == IntPtr.Zero)
     Console.WriteLine("[-] Win32 error code: " + Marshal.GetLastWin32Error());
 ```
 
-Helper that converts a failed API call into a `Win32Exception`, so it lands in the `catch (Win32Exception ex)` block above:
+Uğursuz API çağırışını `Win32Exception`-a çevirən köməkçi metod. Beləliklə xəta yuxarıdakı `catch (Win32Exception ex)` blokuna düşür:
 
 ```csharp
 static void ThrowIfWin32Failed(bool ok, string apiName)
@@ -259,9 +280,9 @@ static void ThrowIfWin32Failed(bool ok, string apiName)
 }
 ```
 
-## Quick Test Cases
+## Sürətli test halları
 
-Temporary menu entries to verify each catch block works (remove afterwards):
+Hər catch blokunun işlədiyini yoxlamaq üçün menyuya müvəqqəti əlavə edin (sonra silin):
 
 ```csharp
 case "t1": throw new DirectoryNotFoundException("test");
@@ -271,9 +292,9 @@ case "t4": string s = null; Console.WriteLine(s.Length); break;
 case "t5": checked { int x = int.MaxValue; x++; } break;
 ```
 
-## Strategy
+## Strategiya
 
-1. Catch separately only the exceptions that need a different reaction (for example, try another path on `UnauthorizedAccessException`).
-2. Let the generic `catch (Exception ex)` handle everything else.
-3. Always print `ex.GetType().Name` in the generic catch to identify unknown errors.
-4. For Win32 API calls, check return values and use `Marshal.GetLastWin32Error()`.
+1. Yalnız fərqli reaksiya tələb edən istisnaları ayrıca tutun (məsələn, `UnauthorizedAccessException` olanda başqa yol sınamaq).
+2. Qalan hər şeyi ümumi `catch (Exception ex)` tutsun.
+3. Ümumi catch-də həmişə `ex.GetType().Name` çap edin ki, tanımadığınız xətanı müəyyən edə biləsiniz.
+4. Win32 API çağırışlarında qaytarma dəyərini yoxlayın və `Marshal.GetLastWin32Error()` istifadə edin.
