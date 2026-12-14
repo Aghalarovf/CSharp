@@ -1,5 +1,5 @@
 ### FileNotFound
-``csharp
+```csharp
 catch (FileNotFoundException ex) 
 { 
 Console.WriteLine("[-] File not found: " + ex.Message); 
@@ -7,7 +7,7 @@ Console.WriteLine("[-] File not found: " + ex.Message);
 ```
 
 ### UnauthorizedAccessException
-``csharp
+```csharp
 catch (UnauthorizedAccessException ex) 
 { 
 Console.WriteLine("[-] No permission: " + ex.Message); 
@@ -15,7 +15,7 @@ Console.WriteLine("[-] No permission: " + ex.Message);
 ```
 
 ### SocketException
-``csharp
+```csharp
 catch (SocketException ex) 
 { 
 Console.WriteLine("[-] Connection error: " + ex.Message); 
@@ -23,7 +23,7 @@ Console.WriteLine("[-] Connection error: " + ex.Message);
 ```
 
 ### FormatException
-``csharp
+```csharp
 catch (FormatException ex) 
 { 
 Console.WriteLine("[-] Invalid format: " + ex.Message); 
@@ -31,7 +31,7 @@ Console.WriteLine("[-] Invalid format: " + ex.Message);
 ```
 
 ### General Errors
-``csharp
+```csharp
 catch (Exception ex) // at the very end, generic catch 
 { 
 Console.WriteLine("[-] Error: " + ex.Message); 
